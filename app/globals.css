@@ -1,71 +1,283 @@
 @import "tailwindcss";
 
+/* ============================================
+   PRIMITIVE TOKENS — system internal, do not reference from UI code
+
+   V4 mandatory minimum palette:
+     gray + brand (pink) + green + red + yellow/amber + blue (informative)
+   All emitted as full 10-step ramps even when the draft did not use a hue,
+   so status semantics (positive/critical/warning/informative) have primitive
+   backing on day one.
+   ============================================ */
+
+:root {
+  /* Gray scale — Cool Gray family */
+  --gray-00: #ffffff;
+  --gray-50: #f9fafb;
+  --gray-100: #f3f4f6;
+  --gray-200: #e5e7eb;
+  --gray-300: #d1d5db;
+  --gray-400: #9ca3af;
+  --gray-500: #6b7280;
+  --gray-600: #4b5563;
+  --gray-700: #374151;
+  --gray-800: #1f2937;
+  --gray-900: #111827;
+  --gray-1000: #030712;
+
+  /* Pink — primary brand (observed in draft: #e85d93) */
+  --pink-100: #fff4f8;
+  --pink-200: #fce3ec;
+  --pink-300: #f9c5d8;
+  --pink-400: #f4a3c0;
+  --pink-500: #ee83a9;
+  --pink-600: #e85d93;
+  --pink-700: #d24882;
+  --pink-800: #c43c74;
+  --pink-900: #9d2d5a;
+  --pink-1000: #6e1f3f;
+
+  /* Green — positive (mandatory) */
+  --green-100: #ecfdf5;
+  --green-200: #d1fae5;
+  --green-300: #a7f3d0;
+  --green-400: #6ee7b7;
+  --green-500: #34d399;
+  --green-600: #10b981;
+  --green-700: #059669;
+  --green-800: #047857;
+  --green-900: #065f46;
+  --green-1000: #064e3b;
+
+  /* Red — critical (mandatory) */
+  --red-100: #fef2f2;
+  --red-200: #fee2e2;
+  --red-300: #fecaca;
+  --red-400: #fca5a5;
+  --red-500: #f87171;
+  --red-600: #ef4444;
+  --red-700: #dc2626;
+  --red-800: #b91c1c;
+  --red-900: #991b1b;
+  --red-1000: #7f1d1d;
+
+  /* Yellow — warning (mandatory) */
+  --yellow-100: #fefce8;
+  --yellow-200: #fef9c3;
+  --yellow-300: #fef08a;
+  --yellow-400: #fde047;
+  --yellow-500: #facc15;
+  --yellow-600: #eab308;
+  --yellow-700: #ca8a04;
+  --yellow-800: #a16207;
+  --yellow-900: #854d0e;
+  --yellow-1000: #713f12;
+
+  /* Amber — also observed in draft (warning surface) — kept alongside yellow */
+  --amber-100: #fffbeb;
+  --amber-200: #fef3c7;
+  --amber-300: #fde68a;
+  --amber-400: #fcd34d;
+  --amber-500: #fbbf24;
+  --amber-600: #f59e0b;
+  --amber-700: #d97706;
+  --amber-800: #b45309;
+  --amber-900: #92400e;
+  --amber-1000: #78350f;
+
+  /* Blue — informative (mandatory; not used by draft, derived from #2563eb) */
+  --blue-100: #eff6ff;
+  --blue-200: #dbeafe;
+  --blue-300: #bfdbfe;
+  --blue-400: #93c5fd;
+  --blue-500: #60a5fa;
+  --blue-600: #3b82f6;
+  --blue-700: #2563eb;
+  --blue-800: #1d4ed8;
+  --blue-900: #1e40af;
+  --blue-1000: #1e3a8a;
+
+  /* Spacing */
+  --space-0: 0;
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+
+  /* Radius */
+  --radius-none: 0;
+  --radius-sm: 0.25rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+  --radius-2xl: 1.25rem;
+  --radius-3xl: 1.75rem;
+  --radius-full: 9999px;
+
+  /* Shadow */
+  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.08);
+  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.10);
+  --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.12);
+
+  /* ============================================
+     SEMANTIC TOKENS — UI code references these only.
+
+     V4 mandatory minimum semantic set: every primitive ramp wired into
+     a concrete role so designers see a complete role system on day 1.
+     ============================================ */
+
+  /* Foreground (text & icon) — biased one step darker for legibility */
+  --fg-neutral-solid:    var(--gray-900);
+  --fg-neutral-muted:    var(--gray-700);
+  --fg-neutral-subtle:   var(--gray-500);
+  --fg-neutral-disabled: var(--gray-400);
+  --fg-neutral-inverted: var(--gray-00);
+
+  --fg-brand-solid:         var(--pink-600);
+  --fg-brand-solid-pressed: var(--pink-800);
+
+  --fg-critical-solid:    var(--red-700);
+  --fg-positive-solid:    var(--green-700);
+  --fg-warning-solid:     var(--amber-800);
+  --fg-informative-solid: var(--blue-700);
+
+  /* Background */
+  --bg-layer-default:  var(--gray-00);
+  --bg-layer-elevated: var(--gray-00);
+  --bg-layer-overlay:  rgba(17, 24, 39, 0.5);
+
+  --bg-neutral-weak:   var(--gray-50);
+  --bg-neutral-muted:  var(--gray-100);
+  --bg-neutral-strong: var(--gray-200);
+  --bg-neutral-solid:  var(--gray-900);
+
+  --bg-brand-weak:           var(--pink-100);
+  --bg-brand-muted:          var(--pink-200);
+  --bg-brand-solid:          var(--pink-600);
+  --bg-brand-solid-pressed:  var(--pink-800);
+
+  --bg-critical-weak:        var(--red-100);
+  --bg-critical-muted:       var(--red-200);
+  --bg-critical-solid:       var(--red-600);
+
+  --bg-positive-weak:        var(--green-100);
+  --bg-positive-muted:       var(--green-200);
+  --bg-positive-solid:       var(--green-600);
+
+  --bg-warning-weak:         var(--amber-200);
+  --bg-warning-muted:        var(--amber-300);
+  --bg-warning-solid:        var(--amber-600);
+
+  --bg-informative-weak:     var(--blue-100);
+  --bg-informative-muted:    var(--blue-200);
+  --bg-informative-solid:    var(--blue-700);
+
+  /* Stroke */
+  --stroke-neutral-default:   var(--gray-200);
+  --stroke-neutral-muted:     var(--gray-100);
+  --stroke-neutral-strong:    var(--gray-300);
+  --stroke-brand-solid:       var(--pink-600);
+  --stroke-brand-weak:        var(--pink-200);
+  --stroke-critical-solid:    var(--red-600);
+  --stroke-positive-solid:    var(--green-600);
+  --stroke-warning-solid:     var(--amber-600);
+  --stroke-informative-solid: var(--blue-700);
+
+  /* Component-role spacing */
+  --space-component-xs: var(--space-1);
+  --space-component-sm: var(--space-2);
+  --space-component-md: var(--space-3);
+  --space-component-lg: var(--space-4);
+  --space-component-xl: var(--space-6);
+
+  /* Component-role radius */
+  --radius-control: var(--radius-lg);
+  --radius-card:    var(--radius-xl);
+  --radius-pill:    var(--radius-full);
+
+  /* Component-role shadow */
+  --shadow-card:    var(--shadow-md);
+  --shadow-popover: var(--shadow-lg);
+  --shadow-modal:   var(--shadow-xl);
+}
+
+/* Legacy brand aliases — preserve existing bg-primary / text-primary usage */
 @theme inline {
-  --color-primary: #e85d93;
-  --color-primary-light: #fce3ec;
-  --color-primary-dark: #c43c74;
-  --color-primary-bg: #fff4f8;
-  --color-warning: #F59E0B;
-  --color-warning-light: #FEF3C7;
-  --color-danger: #EF4444;
-  --color-success: #10B981;
+  --color-primary:        var(--bg-brand-solid);
+  --color-primary-light:  var(--bg-brand-muted);
+  --color-primary-dark:   var(--bg-brand-solid-pressed);
+  --color-primary-bg:     var(--bg-brand-weak);
+  --color-warning:        var(--bg-warning-solid);
+  --color-warning-light:  var(--bg-warning-weak);
+  --color-danger:         var(--bg-critical-solid);
+  --color-success:        var(--bg-positive-solid);
 }
 
 body {
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  background: #fff7fa;
+  font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background: var(--bg-brand-weak);
+  color: var(--fg-neutral-solid);
   -webkit-font-smoothing: antialiased;
 }
+
+/* Legacy utility classes — use components in new code */
 
 .policy-badge {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  background: #FEF3C7;
-  border: 1px solid #F59E0B;
-  color: #92400E;
+  gap: var(--space-1);
+  background: var(--bg-warning-weak);
+  border: 1px solid var(--stroke-warning-solid);
+  color: var(--fg-warning-solid);
   font-size: 10px;
   font-weight: 600;
-  padding: 2px 8px;
-  border-radius: 999px;
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-pill);
 }
 
 .policy-area {
   position: relative;
-  border: 2px dashed #F59E0B;
-  border-radius: 12px;
+  border: 2px dashed var(--stroke-warning-solid);
+  border-radius: var(--radius-lg);
   background: rgba(245, 158, 11, 0.04);
-  padding: 8px;
+  padding: var(--space-2);
 }
 
 .badge-best {
-  background: #e85d93;
-  color: white;
+  background: var(--bg-brand-solid);
+  color: var(--fg-neutral-inverted);
   font-size: 10px;
   font-weight: 700;
-  padding: 2px 8px;
-  border-radius: 4px;
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-sm);
 }
 
 .badge-hot {
-  background: #EF4444;
-  color: white;
+  background: var(--bg-critical-solid);
+  color: var(--fg-neutral-inverted);
   font-size: 10px;
   font-weight: 700;
-  padding: 2px 8px;
-  border-radius: 4px;
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-sm);
 }
 
 .keyword-pill {
   display: inline-flex;
   align-items: center;
-  border: 1.5px solid #e85d93;
-  color: #e85d93;
+  border: 1.5px solid var(--stroke-brand-solid);
+  color: var(--fg-brand-solid);
   font-size: 12px;
   font-weight: 500;
-  padding: 4px 12px;
-  border-radius: 999px;
-  background: white;
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-pill);
+  background: var(--bg-layer-default);
   white-space: nowrap;
 }
 
@@ -73,31 +285,20 @@ body {
   width: 56px;
   height: 56px;
   border-radius: 50%;
-  border: 2px solid #E5E7EB;
+  border: 2px solid var(--stroke-neutral-default);
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 24px;
-  background: white;
+  background: var(--bg-layer-default);
   transition: all 0.2s;
 }
 .cat-circle.active {
-  border-color: #e85d93;
-  background: #fff4f8;
+  border-color: var(--stroke-brand-solid);
+  background: var(--bg-brand-weak);
 }
 
-.no-scrollbar::-webkit-scrollbar {
-  display: none !important;
-}
-.no-scrollbar {
-  -ms-overflow-style: none !important;
-  scrollbar-width: none !important;
-}
-
-/* Also target overflow-x-auto directly inside the app */
-.overflow-x-auto::-webkit-scrollbar {
-  display: none !important;
-}
-.overflow-x-auto {
-  scrollbar-width: none !important;
-}
+.no-scrollbar::-webkit-scrollbar { display: none !important; }
+.no-scrollbar { -ms-overflow-style: none !important; scrollbar-width: none !important; }
+.overflow-x-auto::-webkit-scrollbar { display: none !important; }
+.overflow-x-auto { scrollbar-width: none !important; }
